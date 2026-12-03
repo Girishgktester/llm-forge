@@ -84,7 +84,6 @@ def route(state: QAState):
     else:
         return "rejected"
 
-
 builder = StateGraph(QAState)
 builder.add_node("generate_testcases", generate_testcases)
 builder.add_node("automated_code_generation", automated_code_generation)
@@ -97,8 +96,13 @@ builder.add_edge("generate_testcases", "human_approval")
 builder.add_conditional_edges(
     "human_approval",
     route,
-    {"approved": "automated_code_generation", "rejected": END, "edit": "generate_testcases"},
+    {
+        "approved": "automated_code_generation",
+        "rejected": END,
+        "edit": "generate_testcases",
+    },
 )
+
 builder.add_edge("automated_code_generation", "validate_automation_code")
 
 builder.add_edge("validate_automation_code", END)
