@@ -1,25 +1,17 @@
-# User Story: Successful Login with Valid Credentials
+### User Story: Login Functionality
 
-**Issue Type:** Story
+**As a** user,
+**I want** to log in using my username and password,
+**So that** I can securely access the OrangeHRM application.
 
-## User Story
+**Acceptance Criteria:**
+1. User should be able to enter a username.
+2. User should be able to enter a password.
+3. Clicking the Login button with valid credentials should navigate to the dashboard.
+4. Invalid credentials should display an appropriate error message.
+5. Forgot Password link should navigate to the password reset page.
 
-As a registered user,  
-I want to log in using my valid email and password,  
-So that I can access the application.
-
-## Test Data
-
-- URL: https://freelance-learn-automation.vercel.app/login
-- Email: admin@email.com
-- Password: <REDACTED>
-
-## Acceptance Criteria
-
-1. User should be able to open the login page.
-2. User should be able to enter a valid email.
-3. User should be able to enter a valid password.
-4. Password should be masked.
-5. User should be able to click the Sign in button.
-6. User should log in successfully.
-7. User should be redirected to the home page.
+**Test Credentials:**
+- Username: `Admin`
+- Password: `admin123`
+ - app url : https://opensource-demo.orangehrmlive.com/web/index.php/auth/login

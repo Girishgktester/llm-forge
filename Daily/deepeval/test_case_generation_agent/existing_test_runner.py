@@ -365,7 +365,9 @@ result = graph.invoke(
     config=config,
 )
 
-print(graph.get_graph().draw_ascii())
+graph_view = graph.get_graph()
+print(graph_view.draw_ascii())          # ASCII diagram
+
 
 snap = graph.get_state(config)
 
