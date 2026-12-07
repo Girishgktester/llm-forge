@@ -2,7 +2,7 @@
 
 LLM Forge is a hands-on collection of experiments for building LLM applications with LangChain and LangGraph. It includes chat agents, tool calling, conversational memory, retrieval-augmented generation (RAG), QA/test automation workflows, and browser automation examples.
 
-The repository is a learning lab rather than a single packaged application: most files under `Daily/` are runnable examples that can be explored independently. The examples may use different providers and credentials; check each script's configuration before running it.
+The repository is a learning lab rather than a single packaged application: most files under `Daily/` are runnable examples that can be explored independently. The examples may use different providers and credentials; check each script's configuration before running it. Track your topic-by-topic progress in [`LLM_PROGRESS.md`](LLM_PROGRESS.md).
 
 ## What is included
 
