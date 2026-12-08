@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LLM Forge Learning Progress Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --light-bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-primary: #2c3e50;
+            --text-secondary: #5d6d7e;
+            --border-color: #e1e8ed;
+            --shadow: 0 2px 8px rgba(0,0,0,0.1);
+            --shadow-hover: 0 4px 16px rgba(0,0,0,0.15);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, var(--primary-color), #1a252f);
+            color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .progress-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .summary-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .summary-card h3 {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-card .number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .summary-card.completed .number {
+            color: var(--success-color);
+        }
+
+        .summary-card.in-progress .number {
+            color: var(--secondary-color);
+        }
+
+        .progress-bar-container {
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            margin-top: 1rem;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary-color), var(--success-color));
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .category {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            transition: box-shadow 0.2s;
+        }
+
+        .category:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .category-header {
+            background: linear-gradient(135deg, var(--primary-color), #1a252f);
+            color: white;
+            padding: 1.25rem 1.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            transition: background 0.3s;
+        }
+
+        .category-header:hover {
+            background: linear-gradient(135deg, #1a252f, var(--primary-color));
+        }
+
+        .category-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .category-number {
+            background: rgba(255,255,255,0.2);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .category-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .category-stats {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .category-progress {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .toggle-icon {
+            font-size: 1.2rem;
+            transition: transform 0.3s;
+        }
+
+        .category.collapsed .toggle-icon {
+            transform: rotate(-90deg);
+        }
+
+        .category-content {
+            padding: 1.5rem;
+            max-height: 2000px;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.3s ease;
+        }
+
+        .category.collapsed .category-content {
+            max-height: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+        }
+
+        .examples-link {
+            display: inline-block;
+            margin-bottom: 1rem;
+            padding: 0.5rem 1rem;
+            background: var(--light-bg);
+            color: var(--secondary-color);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .examples-link:hover {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .task-list {
+            list-style: none;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--light-bg);
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            transition: all 0.2s;
+            border-left: 4px solid transparent;
+        }
+
+        .task-item:hover {
+            background: #eef2f7;
+            transform: translateX(4px);
+        }
+
+        .task-item.completed {
+            background: #e8f8f0;
+            border-left-color: var(--success-color);
+        }
+
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: var(--text-secondary);
+        }
+
+        .checkbox-wrapper {
+            position: relative;
+            flex-shrink: 0;
+            margin-top: 0.15rem;
+        }
+
+        .task-checkbox {
+            width: 22px;
+            height: 22px;
+            border: 2px solid var(--border-color);
+            border-radius: 5px;
+            appearance: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .task-checkbox:checked {
+            background: var(--success-color);
+            border-color: var(--success-color);
+        }
+
+        .task-checkbox:checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .task-checkbox:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.3);
+        }
+
+        .task-text {
+            flex: 1;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .task-text strong {
+            color: var(--primary-color);
+        }
+
+        .notes-section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .notes-section h2 {
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .note-field {
+            margin-bottom: 1.25rem;
+        }
+
+        .note-field label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .note-field textarea {
+            width: 100%;
+            min-height: 80px;
+            padding: 0.75rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            resize: vertical;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .note-field textarea:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+        }
+
+        .save-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.875rem 2rem;
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .save-btn:hover {
+            background: #2980b9;
+        }
+
+        .save-btn:active {
+            transform: scale(0.98);
+        }
+
+        .save-btn.saved {
+            background: var(--success-color);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-badge.completed {
+            background: #e8f8f0;
+            color: var(--success-color);
+        }
+
+        .status-badge.in-progress {
+            background: #ebf5fb;
+            color: var(--secondary-color);
+        }
+
+        .status-badge.not-started {
+            background: #f5f6f7;
+            color: var(--text-secondary);
+        }
+
+        .category-progress-bar {
+            height: 6px;
+            background: var(--border-color);
+            border-radius: 3px;
+            margin-top: 0.75rem;
+            overflow: hidden;
+        }
+
+        .category-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary-color), var(--success-color));
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state svg {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 1rem;
+            }
+
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .category-header {
+                padding: 1rem;
+            }
+
+            .category-content {
+                padding: 1rem;
+            }
+
+            .task-item {
+                padding: 0.75rem;
+            }
+        }
+
+        /* Animation for task completion */
+        @keyframes checkmark {
+            0% { transform: translate(-50%, -50%) scale(0); }
+            50% { transform: translate(-50%, -50%) scale(1.2); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .task-checkbox:checked::after {
+            animation: checkmark 0.3s ease;
+        }
+
+        /* Confetti celebration */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            pointer-events: none;
+            z-index: 1000;
+            animation: fall 3s linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧠 LLM Forge Learning Progress Tracker</h1>
+            <p>Track your journey through LLM application development with LangChain & LangGraph</p>
+        </header>
+
+        <div class="progress-summary" id="progressSummary">
+            <!-- Summary cards will be injected here -->
+        </div>
+
+        <main id="categoriesContainer">
+            <!-- Categories will be injected here -->
+        </main>
+
+        <section class="notes-section">
+            <h2>📝 Learning Notes & Next Steps</h2>
+            <div class="note-field">
+                <label for="currentFocus">Current Focus</label>
+                <textarea id="currentFocus" placeholder="What are you currently working on or learning?"></textarea>
+            </div>
+            <div class="note-field">
+                <label for="lastCompleted">Last Completed Topic</label>
+                <textarea id="lastCompleted" placeholder="What did you most recently finish?"></textarea>
+            </div>
+            <div class="note-field">
+                <label for="conceptsToRevisit">Concepts to Revisit</label>
+                <textarea id="conceptsToRevisit" placeholder="Which topics need more practice or review?"></textarea>
+            </div>
+            <div class="note-field">
+                <label for="nextExample">Next Example to Run</label>
+                <textarea id="nextExample" placeholder="Which script or example will you try next?"></textarea>
+            </div>
+            <div class="note-field">
+                <label for="questions">Questions or Observations</label>
+                <textarea id="questions" placeholder="Any questions, insights, or observations to remember?"></textarea>
+            </div>
+            <button class="save-btn" id="saveNotesBtn">💾 Save Notes</button>
+        </section>
+    </div>
+
+    <script>
+        // Learning progress data based on LLM_PROGRESS.md
+        const progressData = {
+            categories: [
+                {
+                    id: 1,
+                    title: "LLM and LangChain Fundamentals",
+                    examples: "Daily/langchain/Fundamentals/ · Daily/langchain/Chat_and_Memory/",
+                    tasks: [
+                        "Explain the basic request/response flow between an application and a chat model.",
+                        "Configure a model and invoke it with a prompt.",
+                        "Build and reuse prompt templates with input variables.",
+                        "Explain message roles and how chat history affects a response.",
+                        "Use runnables to compose prompt, model, and output stages.",
+                        "Add conversation history and compare short-lived and persistent conversation state.",
+                        "Explain how model/provider configuration and credentials are supplied to an example."
+                    ]
+                },
+                {
+                    id: 2,
+                    title: "Tools, Agents, and Integrations",
+                    examples: "Daily/langchain/Tools_and_Agents/ · Daily/langchain/Integrations/",
+                    tasks: [
+                        "Define a tool with a clear description and typed inputs.",
+                        "Explain how an agent decides whether to call a tool and how tool results return to the model.",
+                        "Run an agent with multiple tools and inspect the tool-call arguments and results.",
+                        "Handle external tool/API configuration through environment variables.",
+                        "Connect an external integration and understand its authentication and permission boundaries.",
+                        "Compare a direct model call with an agent/tool workflow."
+                    ]
+                },
+                {
+                    id: 3,
+                    title: "Retrieval-Augmented Generation (RAG)",
+                    examples: "Daily/langchain/RAG/ · dataset/",
+                    tasks: [
+                        "Explain the ingestion, chunking, embedding, retrieval, and generation stages.",
+                        "Load content from files and web sources and inspect the resulting documents.",
+                        "Create and query a vector store; explain what embeddings contribute.",
+                        "Compare semantic vector search with keyword retrieval such as BM25.",
+                        "Combine retrieval methods with hybrid/ensemble search.",
+                        "Apply metadata filtering and explain its effect on retrieved context.",
+                        "Compare MMR diversification and reranking approaches.",
+                        "Explain how content hashing and change detection support incremental indexing.",
+                        "Trace a retrieved passage from source ingestion into a generated answer."
+                    ]
+                },
+                {
+                    id: 4,
+                    title: "LangGraph Workflows",
+                    examples: "Daily/langgraph/ · Daily/langgraph/README.md",
+                    tasks: [
+                        "Model a workflow as state, nodes, edges, and a terminal state.",
+                        "Build a sequential graph and inspect its execution path.",
+                        "Add conditional routing and describe the condition for each branch.",
+                        "Explain how state updates are returned by a node and consumed downstream.",
+                        "Add tools to a graph and understand how tool results enter state/messages.",
+                        "Use a checkpointer to resume a workflow with the same thread identifier.",
+                        "Pause execution with an interrupt and resume it with human input.",
+                        "Implement a human approval/edit/reject loop with bounded retries.",
+                        "Explain how tracing and Studio configuration help inspect graph runs."
+                    ]
+                },
+                {
+                    id: 5,
+                    title: "Evaluation and QA Automation",
+                    examples: "Daily/deepeval/ · Daily/deepeval/test_case_generation_agent/ · Daily/langgraph/",
+                    tasks: [
+                        "Create a structured test case and validate its shape with Pydantic.",
+                        "Generate test cases from a requirement without adding unsupported behavior.",
+                        "Revise generated cases from reviewer feedback while preserving the workflow state.",
+                        "Explain the purpose and required inputs of answer relevancy and faithfulness metrics.",
+                        "Evaluate with multiple metrics and inspect scores, reasons, and failures safely.",
+                        "Distinguish ordinary model responses from traced agent/tool executions for trace metrics.",
+                        "Connect approved structured test cases to a later automation/code-generation step.",
+                        "Run a Playwright test and interpret its result, report, and failure evidence."
+                    ]
+                },
+                {
+                    id: 6,
+                    title: "Providers, Configuration, and Tracing",
+                    examples: "core/ · .env.example · README.md",
+                    tasks: [
+                        "Explain the repository's online and local model modes and where each is configured.",
+                        "Select a model supported by the configured provider endpoint.",
+                        "Keep credentials in local environment configuration rather than source code.",
+                        "Identify which standalone examples use their own model/provider configuration.",
+                        "Enable LangSmith tracing and locate a run in the configured project.",
+                        "Diagnose a failed run by checking model identifier, endpoint, credentials, network, and trace/error details."
+                    ]
+                }
+            ],
+            notes: {
+                currentFocus: "",
+                lastCompleted: "",
+                conceptsToRevisit: "",
+                nextExample: "",
+                questions: ""
+            }
+        };
+
+        // State management
+        let state = {
+            completedTasks: {},
+            categoryCollapsed: {},
+            notes: { ...progressData.notes }
+        };
+
+        // Initialize from localStorage
+        function loadState() {
+            const saved = localStorage.getItem('llmForgeProgress');
+            if (saved) {
+                try {
+                    state = { ...state, ...JSON.parse(saved) };
+                } catch (e) {
+                    console.warn('Failed to parse saved state', e);
+                }
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem('llmForgeProgress', JSON.stringify(state));
+        }
+
+        // DOM elements
+        const progressSummaryEl = document.getElementById('progressSummary');
+        const categoriesContainerEl = document.getElementById('categoriesContainer');
+
+        // Render functions
+        function renderProgressSummary() {
+            let totalTasks = 0;
+            let completedTasks = 0;
+
+            progressData.categories.forEach(cat => {
+                totalTasks += cat.tasks.length;
+                cat.tasks.forEach((_, i) => {
+                    const key = `${cat.id}-${i}`;
+                    if (state.completedTasks[key]) completedTasks++;
+                });
+            });
+
+            const overallPercent = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
+            progressSummaryEl.innerHTML = `
+                <div class="summary-card ${overallPercent === 100 ? 'completed' : overallPercent > 0 ? 'in-progress' : ''}">
+                    <h3>Overall Progress</h3>
+                    <div class="number">${overallPercent}%</div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: ${overallPercent}%"></div>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <h3>Total Topics</h3>
+                    <div class="number">${totalTasks}</div>
+                </div>
+                <div class="summary-card completed">
+                    <h3>Completed</h3>
+                    <div class="number">${completedTasks}</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Remaining</h3>
+                    <div class="number">${totalTasks - completedTasks}</div>
+                </div>
+            `;
+        }
+
+        function renderCategories() {
+            categoriesContainerEl.innerHTML = '';
+
+            progressData.categories.forEach(cat => {
+                const catKey = `cat-${cat.id}`;
+                const isCollapsed = state.categoryCollapsed[catKey] || false;
+
+                let completedCount = 0;
+                cat.tasks.forEach((_, i) => {
+                    const key = `${cat.id}-${i}`;
+                    if (state.completedTasks[key]) completedCount++;
+                });
+
+                const percent = cat.tasks.length > 0 ? Math.round((completedCount / cat.tasks.length) * 100) : 0;
+                const statusClass = percent === 100 ? 'completed' : percent > 0 ? 'in-progress' : 'not-started';
+                const statusText = percent === 100 ? 'Completed' : percent > 0 ? 'In Progress' : 'Not Started';
+
+                const categoryEl = document.createElement('div');
+                categoryEl.className = `category ${isCollapsed ? 'collapsed' : ''}`;
+                categoryEl.innerHTML = `
+                    <div class="category-header" data-category="${cat.id}">
+                        <div class="category-title">
+                            <span class="category-number">${cat.id}</span>
+                            <h2>${cat.title}</h2>
+                        </div>
+                        <div class="category-stats">
+                            <span class="category-progress">${completedCount}/${cat.tasks.length} topics</span>
+                            <span class="status-badge ${statusClass}">${statusText}</span>
+                            <span class="toggle-icon">▼</span>
+                        </div>
+                    </div>
+                    <div class="category-content">
+                        <a href="#" class="examples-link" data-examples="${cat.examples}">📁 View Examples: ${cat.examples}</a>
+                        <div class="category-progress-bar">
+                            <div class="category-progress-fill" style="width: ${percent}%"></div>
+                        </div>
+                        <ul class="task-list" id="tasks-${cat.id}">
+                            ${cat.tasks.map((task, i) => {
+                                const key = `${cat.id}-${i}`;
+                                const isCompleted = state.completedTasks[key] || false;
+                                return `
+                                    <li class="task-item ${isCompleted ? 'completed' : ''}" data-task-key="${key}">
+                                        <div class="checkbox-wrapper">
+                                            <input type="checkbox" class="task-checkbox" ${isCompleted ? 'checked' : ''} aria-label="Mark as complete">
+                                        </div>
+                                        <span class="task-text">${task}</span>
+                                    </li>
+                                `;
+                            }).join('')}
+                        </ul>
+                    </div>
+                `;
+
+                categoriesContainerEl.appendChild(categoryEl);
+            });
+
+            // Add event listeners
+            attachEventListeners();
+        }
+
+        function attachEventListeners() {
+            // Category toggle
+            document.querySelectorAll('.category-header').forEach(header => {
+                header.addEventListener('click', (e) => {
+                    if (e.target.closest('.examples-link')) return;
+                    const categoryId = header.dataset.category;
+                    const categoryEl = header.closest('.category');
+                    const isCollapsed = categoryEl.classList.toggle('collapsed');
+                    state.categoryCollapsed[`cat-${categoryId}`] = isCollapsed;
+                    saveState();
+                });
+            });
+
+            // Task checkboxes
+            document.querySelectorAll('.task-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', (e) => {
+                    const taskItem = e.target.closest('.task-item');
+                    const taskKey = taskItem.dataset.taskKey;
+                    const isChecked = e.target.checked;
+
+                    state.completedTasks[taskKey] = isChecked;
+                    taskItem.classList.toggle('completed', isChecked);
+
+                    saveState();
+                    renderProgressSummary();
+                    updateCategoryProgress(taskItem.closest('.category'));
+
+                    // Celebration for completion
+                    if (isChecked) {
+                        celebrate();
+                    }
+                });
+            });
+
+            // Example links
+            document.querySelectorAll('.examples-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const examples = link.dataset.examples;
+                    navigator.clipboard.writeText(examples).then(() => {
+                        const originalText = link.textContent;
+                        link.textContent = '✅ Copied to clipboard!';
+                        setTimeout(() => link.textContent = originalText, 2000);
+                    });
+                });
+            });
+
+            // Notes saving
+            document.getElementById('saveNotesBtn').addEventListener('click', saveNotes);
+        }
+
+        function updateCategoryProgress(categoryEl) {
+            const categoryId = categoryEl.querySelector('.category-header').dataset.category;
+            const tasks = categoryEl.querySelectorAll('.task-item');
+            let completed = 0;
+
+            tasks.forEach(task => {
+                if (task.classList.contains('completed')) completed++;
+            });
+
+            const percent = tasks.length > 0 ? Math.round((completed / tasks.length) * 100) : 0;
+            const statusClass = percent === 100 ? 'completed' : percent > 0 ? 'in-progress' : 'not-started';
+            const statusText = percent === 100 ? 'Completed' : percent > 0 ? 'In Progress' : 'Not Started';
+
+            categoryEl.querySelector('.category-progress').textContent = `${completed}/${tasks.length} topics`;
+            categoryEl.querySelector('.category-progress-fill').style.width = `${percent}%`;
+            categoryEl.querySelector('.status-badge').className = `status-badge ${statusClass}`;
+            categoryEl.querySelector('.status-badge').textContent = statusText;
+        }
+
+        function saveNotes() {
+            const noteFields = ['currentFocus', 'lastCompleted', 'conceptsToRevisit', 'nextExample', 'questions'];
+            noteFields.forEach(field => {
+                const el = document.getElementById(field);
+                if (el) state.notes[field] = el.value;
+            });
+
+            saveState();
+
+            const btn = document.getElementById('saveNotesBtn');
+            btn.classList.add('saved');
+            btn.textContent = '✅ Saved!';
+            setTimeout(() => {
+                btn.classList.remove('saved');
+                btn.textContent = '💾 Save Notes';
+            }, 2000);
+        }
+
+        function loadNotes() {
+            const noteFields = ['currentFocus', 'lastCompleted', 'conceptsToRevisit', 'nextExample', 'questions'];
+            noteFields.forEach(field => {
+                const el = document.getElementById(field);
+                if (el && state.notes[field]) {
+                    el.value = state.notes[field];
+                }
+            });
+        }
+
+        // Confetti celebration
+        function celebrate() {
+            const colors = ['#27ae60', '#3498db', '#e74c3c', '#f39c12', '#9b59b6', '#1abc9c'];
+            const confettiCount = 30;
+
+            for (let i = 0; i < confettiCount; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDuration = (2 + Math.random() * 2) + 's';
+                    confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                    document.body.appendChild(confetti);
+
+                    setTimeout(() => confetti.remove(), 4000);
+                }, i * 30);
+            }
+        }
+
+        // Initialize
+        function init() {
+            loadState();
+            loadNotes();
+            renderProgressSummary();
+            renderCategories();
+        }
+
+        // Start the app
+        init();
+    </script>
+</body>
+</html>
